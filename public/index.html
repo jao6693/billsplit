@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BillSplit</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-labelledby="app-title">
+        <header class="card-header">
+          <h1 id="app-title">BillSplit</h1>
+          <p class="subtitle">Split a dinner bill evenly or with custom shares down to the cent.</p>
+        </header>
+
+        <form id="bill-form" class="form" novalidate>
+          <!-- Subtotal -->
+          <div class="field">
+            <label for="subtotal">Subtotal</label>
+            <div class="input-group">
+              <span class="input-prefix" aria-hidden="true">$</span>
+              <input
+                id="subtotal"
+                name="subtotal"
+                type="text"
+                inputmode="decimal"
+                placeholder="0.00"
+                autocomplete="off"
+                aria-describedby="subtotal-error"
+              />
+            </div>
+            <p id="subtotal-error" class="error-text" role="alert" hidden></p>
+          </div>
+
+          <!-- Tax -->
+          <div class="field">
+            <div class="label-row">
+              <label for="tax">Tax</label>
+              <div class="segmented" role="group" aria-label="Tax unit">
+                <button
+                  type="button"
+                  class="seg-btn active"
+                  data-tax-mode="percent"
+                  aria-pressed="true"
+                >
+                  %
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-tax-mode="dollar"
+                  aria-pressed="false"
+                >
+                  $
+                </button>
+              </div>
+            </div>
+            <div class="input-group">
+              <span id="tax-prefix" class="input-prefix" aria-hidden="true" hidden>$</span>
+              <input
+                id="tax"
+                name="tax"
+                type="text"
+                inputmode="decimal"
+                placeholder="0"
+                autocomplete="off"
+                aria-describedby="tax-error"
+              />
+              <span id="tax-suffix" class="input-suffix" aria-hidden="true">%</span>
+            </div>
+            <p id="tax-error" class="error-text" role="alert" hidden></p>
+          </div>
+
+          <!-- Tip -->
+          <div class="field">
+            <div class="label-row">
+              <label for="tip">Tip</label>
+              <div class="segmented" role="group" aria-label="Tip unit">
+                <button
+                  type="button"
+                  class="seg-btn active"
+                  data-tip-mode="percent"
+                  aria-pressed="true"
+                >
+                  %
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-tip-mode="dollar"
+                  aria-pressed="false"
+                >
+                  $
+                </button>
+              </div>
+            </div>
+            <div class="input-group">
+              <span id="tip-prefix" class="input-prefix" aria-hidden="true" hidden>$</span>
+              <input
+                id="tip"
+                name="tip"
+                type="text"
+                inputmode="decimal"
+                placeholder="0"
+                autocomplete="off"
+                aria-describedby="tip-error"
+              />
+              <span id="tip-suffix" class="input-suffix" aria-hidden="true">%</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="Quick tip presets">
+              <button type="button" class="preset-btn" data-tip-preset="15" aria-pressed="false">15%</button>
+              <button type="button" class="preset-btn" data-tip-preset="18" aria-pressed="false">18%</button>
+              <button type="button" class="preset-btn" data-tip-preset="20" aria-pressed="false">20%</button>
+            </div>
+            <p id="tip-error" class="error-text" role="alert" hidden></p>
+          </div>
+
+          <!-- Tip Base -->
+          <div class="field tip-base-field" id="tip-base-field">
+            <span class="field-label" id="tip-base-label">Tip Base</span>
+            <div class="segmented segmented-full" role="group" aria-labelledby="tip-base-label">
+              <button
+                type="button"
+                class="seg-btn active"
+                data-tip-base="pre-tax"
+                aria-pressed="true"
+              >
+                Pre-tax
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                data-tip-base="post-tax"
+                aria-pressed="false"
+              >
+                Post-tax
+              </button>
+            </div>
+          </div>
+
+          <!-- People -->
+          <div class="field">
+            <label for="people">People</label>
+            <input
+              id="people"
+              name="people"
+              type="text"
+              inputmode="numeric"
+              value="2"
+              autocomplete="off"
+              aria-describedby="people-error"
+            />
+            <p id="people-error" class="error-text" role="alert" hidden></p>
+          </div>
+
+          <!-- Custom Split Toggle & Per-Person Inputs -->
+          <div class="field custom-split-section">
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <label for="custom-split-toggle">Custom split</label>
+                <span class="toggle-hint">Enter explicit dollar amounts per person</span>
+              </div>
+              <input
+                id="custom-split-toggle"
+                name="customSplit"
+                type="checkbox"
+                role="switch"
+                class="switch-input"
+                aria-controls="custom-split-panel"
+              />
+            </div>
+
+            <div id="custom-split-panel" class="custom-split-panel" hidden>
+              <div class="custom-split-header">
+                <span id="custom-allocated-status" class="custom-allocated-status">
+                  Assigned: $0.00 of $0.00
+                </span>
+                <button type="button" id="fill-even-btn" class="link-btn">
+                  Fill evenly
+                </button>
+              </div>
+              <div id="custom-shares-container" class="custom-shares-list"></div>
+              <p
+                id="custom-split-warning"
+                class="warning-banner"
+                role="alert"
+                hidden
+              ></p>
+            </div>
+          </div>
+        </form>
+
+        <!-- Results -->
+        <section class="results" aria-live="polite" aria-atomic="true">
+          <div id="results-valid">
+            <p class="split-label">Split</p>
+            <p id="split-headline" class="split-headline">$0.00 per person</p>
+
+            <ul id="shares-list" class="shares-list" aria-label="Per-person shares"></ul>
+
+            <p id="results-custom-warning" class="warning-banner results-warning" hidden></p>
+
+            <dl class="breakdown">
+              <div class="breakdown-row">
+                <dt>Subtotal</dt>
+                <dd id="summary-subtotal">$0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt id="summary-tax-label">Tax (0%)</dt>
+                <dd id="summary-tax">$0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt id="summary-tip-label">Tip (0%, pre-tax)</dt>
+                <dd id="summary-tip">$0.00</dd>
+              </div>
+              <div class="breakdown-row breakdown-total">
+                <dt>Grand Total</dt>
+                <dd id="summary-total">$0.00</dd>
+              </div>
+            </dl>
+
+            <p id="rounding-note" class="rounding-note" hidden></p>
+          </div>
+
+          <p id="results-invalid" class="results-placeholder" hidden>
+            Fix highlighted fields to see split
+          </p>
+        </section>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button type="button" id="copy-btn" class="btn btn-primary">
+            Copy summary
+          </button>
+          <button type="button" id="reset-btn" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+        <p id="copy-status" class="copy-feedback" role="status" aria-live="polite" hidden></p>
+
+        <div id="copy-fallback" class="copy-fallback" hidden>
+          <div class="copy-fallback-header">
+            <label for="copy-fallback-text" class="copy-fallback-label">
+              Clipboard access is blocked — press Ctrl+C / Cmd+C to copy:
+            </label>
+            <button type="button" id="close-fallback-btn" class="link-btn">
+              Dismiss
+            </button>
+          </div>
+          <textarea
+            id="copy-fallback-text"
+            class="fallback-textarea"
+            rows="7"
+            readonly
+          ></textarea>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
